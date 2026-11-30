@@ -1,0 +1,2562 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>2学期期末対策！コマンドバトル Ver3.0.0</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+    background: #121224;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 10px 10px 18px;
+    overflow-x: hidden;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 520px;
+    background: #1a1a3a;
+    border-radius: 12px;
+    padding: 20px;
+    border: 2px solid #2e2e60;
+    box-shadow: 0 8px 24px rgba(0,0,0,.6);
+    position: relative;
+    overflow: hidden;
+}
+
+/* =========================
+   STAGE HEADER
+========================= */
+
+.stage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0f0f23;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    border: 1px solid #2e2e60;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.boss-badge {
+    color: #ff4757;
+    background: #2f3542;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    border: 1px solid #ff4757;
+}
+
+.completion-box {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border: 1px solid #45457a;
+    border-radius: 7px;
+    background: #15152f;
+    color: #dfe3ff;
+    font-size: 13px;
+}
+.completion-box strong { color: #8ee6ad; font-size: 16px; margin-left: 4px; }
+#questionDataStatus {
+    margin-top: 8px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    background: #20203b;
+    border: 1px solid #45457a;
+    color: #cbd2ff;
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+#questionDataStatus[data-state="success"] { color: #a8f0c2; border-color: #397d5a; }
+#questionDataStatus[data-state="warning"] { color: #ffe0a0; border-color: #92733d; }
+#questionDataStatus[data-state="error"] { color: #ffb2b2; border-color: #914b4b; }
+.completion-box span { margin-left: 7px; opacity: .8; font-size: 12px; }
+.game-completion-box { margin: -4px 0 12px; }
+
+/* =========================
+   BATTLE FIELD
+========================= */
+
+.battle-field {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 15px;
+    background: #252550;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.enemy-display {
+    text-align: center;
+}
+
+.enemy-icon {
+    font-size: 52px;
+    display: inline-block;
+}
+
+.status-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+}
+
+.status-header {
+    display: flex;
+    justify-content: space-between;
+}
+
+.hp-bar-bg {
+    width: 100%;
+    height: 16px;
+    background: #333;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #555;
+}
+
+.hp-bar-fill {
+    height: 100%;
+    transition: width .3s ease;
+}
+
+.enemy-hp {
+    background: #ff5252;
+}
+
+.player-hp {
+    background: #00d2d3;
+}
+
+.combo-badge {
+    text-align: center;
+    background: #ff9f43;
+    color: #121224;
+    font-weight: bold;
+    padding: 6px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.tower-info {
+    grid-column: 1 / -1;
+    text-align: center;
+    background: #121224;
+    border: 1px solid #8e6be8;
+    color: #e7dcff;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    font-weight: bold;
+}
+
+/* =========================
+   BOSS SKILL REWARDS
+========================= */
+.skill-choices {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+.skill-choice-btn {
+    width: 100%;
+    border: 1px solid #7c83ff;
+    border-radius: 8px;
+    background: #292955;
+    color: white;
+    padding: 11px;
+    text-align: left;
+    cursor: pointer;
+    line-height: 1.4;
+}
+.skill-choice-btn:active { transform: scale(.99); }
+.skill-choice-btn strong { display: block; margin-bottom: 3px; }
+
+/* =========================
+   LOG
+========================= */
+
+.log-area {
+    min-height: 55px;
+    background: #121224;
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    margin-bottom: 15px;
+    border: 1px solid #2e2e60;
+}
+
+/* =========================
+   COMMAND PANELS
+========================= */
+
+.section-title {
+    font-size: 14px;
+    color: #00d2d3;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.panel-btn {
+    color: #111827;
+    border: none;
+    padding: 12px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 4px 6px rgba(0,0,0,.3);
+    transition: .2s;
+}
+
+.panel-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
+}
+
+.panel-btn:active {
+    transform: translateY(1px);
+}
+
+.panel-cat {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.panel-diff {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.panel-sub {
+    font-size: 10px;
+    opacity: .9;
+}
+
+.diff-1 {
+    background: linear-gradient(135deg, #2879e8, #55a6ff);
+}
+
+.diff-2 {
+    background: linear-gradient(135deg, #ff9f43, #f39c12);
+}
+
+.diff-4 { background: linear-gradient(135deg, #ffe082, #ffb300); color: #2b2100; border-color: #fff0a8; }
+.diff-3 {
+    background: linear-gradient(135deg, #ee5253, #ff6b6b);
+}
+
+
+.range-selector { display:grid; grid-template-columns:1fr; gap:6px; margin-top:8px; }
+.range-row { display:grid; grid-template-columns:minmax(110px,1fr) repeat(4,minmax(34px,auto)); gap:5px; align-items:center; font-size:12px; }
+.range-subject { display:flex; align-items:center; justify-content:space-between; gap:4px; min-width:0; }
+.range-subject strong { overflow-wrap:anywhere; }
+.range-subject-all { display:flex; align-items:center; gap:2px; padding:4px 3px; border-radius:5px; background:#343465; white-space:nowrap; }
+.range-row label { display:flex; align-items:center; justify-content:center; gap:2px; padding:5px 2px; border-radius:5px; background:#292955; }
+.range-actions { display:flex; gap:8px; margin-top:8px; }
+.range-actions button { flex:1; padding:7px; border:1px solid #555; border-radius:6px; background:#292955; color:white; }
+.range-note {font-size:11px;opacity:.75;margin-top:6px}
+#timerGauge { height:7px; background:#38384f; border-radius:5px; overflow:hidden; margin:-7px 0 12px; }
+#timerGaugeFill { height:100%; width:100%; background:#35d07f; transform:scaleX(1); transform-origin:right center; transition:transform .25s linear; }
+.diff-1 { background:linear-gradient(135deg,#2879e8,#55a6ff); color:#071a35; }
+.diff-2 { background:linear-gradient(135deg,#ffe066,#f6c445); color:#302500; }
+.diff-3 { background:linear-gradient(135deg,#ee5253,#ff6b6b); color:#330707; }
+.diff-4 { background:linear-gradient(135deg,#c7a4ff,#8e6be8); color:#190c30; }
+@media(min-width:700px){ .game-container{max-width:900px} .battle-field{display:grid;grid-template-columns:1fr 1fr;align-items:center} .enemy-display{grid-row:span 2} }
+
+/* Ver1.2.0: 複数記述欄・代数専用キーボード */
+.multiinput-note { font-size:12px; color:#bfc7ff; margin:0 0 9px; line-height:1.5; }
+.multiinput-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.multiinput-cell { min-width:0; display:flex; flex-direction:column; gap:4px; }
+.multiinput-cell label { font-size:12px; color:#00d2d3; font-weight:bold; text-align:center; }
+.multiinput-field { width:100%; min-width:0; padding:10px 5px; border:1px solid #666; border-radius:7px; background:#121224; color:white; font-size:16px; text-align:center; }
+.math-keyboard { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; margin:8px 0 2px; }
+.math-key { min-width:0; min-height:38px; padding:6px 2px; border:1px solid #56608a; border-radius:6px; background:#292955; color:white; font-size:13px; font-weight:bold; cursor:pointer; touch-action:manipulation; }
+.math-key:active { background:#3d4c86; transform:scale(.97); }
+.math-key.utility { background:#174b58; border-color:#00d2d3; }
+.math-key:disabled { opacity:.45; cursor:default; }
+.math-keyboard-caption { font-size:11px; color:#bfc7ff; margin-top:4px; }
+@media(max-width:380px) {
+  .math-keyboard { grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
+  .math-key { min-height:36px; font-size:12px; }
+  .multiinput-grid { gap:6px; }
+  .multiinput-field { padding:9px 3px; font-size:15px; }
+}
+
+
+/* =========================
+   QUESTION
+========================= */
+
+#questionArea {
+    display: none;
+}
+
+.question-card {
+    background: #0f0f23;
+    border: 1px solid #3d3d75;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 12px;
+}
+
+.question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 12px;
+}
+
+.question-category {
+    color: #00d2d3;
+    font-weight: bold;
+}
+
+.timer {
+    color: #ff9f43;
+    font-weight: bold;
+}
+
+.question-text {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.choice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.choice-btn {
+    padding: 12px 8px;
+    border: 1px solid #555;
+    border-radius: 7px;
+    background: #252550;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.choice-btn:hover {
+    background: #34346a;
+}
+
+.choice-btn:disabled {
+    cursor: default;
+    opacity: .7;
+}
+
+.choice-correct {
+    background: #10ac84 !important;
+    border-color: #1dd1a1;
+}
+
+.choice-wrong {
+    background: #c0392b !important;
+    border-color: #ff6b6b;
+}
+
+/* =========================
+   RESULT
+========================= */
+
+.result-area {
+    display: none;
+    text-align: center;
+    background: #0f0f23;
+    border: 1px solid #3d3d75;
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 12px;
+}
+
+.result-title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.result-detail {
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* =========================
+   NEXT BUTTON
+========================= */
+
+.next-btn {
+    display: none;
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #2879e8, #55a6ff);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* =========================
+   MODAL / MENU
+========================= */
+
+.menu-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 10, 20, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.menu-card {
+    background: #1a1a3a;
+    border: 2px solid #00d2d3;
+    border-radius: 12px;
+    padding: 25px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.menu-title {
+    font-size: 20px;
+    color: #00d2d3;
+    margin-bottom: 15px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.menu-version {
+    margin-top: 10px;
+    text-align: right;
+    font-size: 11px;
+    color: #9a9ab8;
+}
+
+.menu-section {
+    margin-bottom: 15px;
+    background: #121224;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #2e2e60;
+}
+
+.menu-label {
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    display: block;
+    color: #ff9f43;
+}
+
+.menu-select, .menu-checkbox-label {
+    font-size: 13px;
+    width: 100%;
+    padding: 8px;
+    background: #252550;
+    color: white;
+    border: 1px solid #555;
+    border-radius: 6px;
+    outline: none;
+}
+
+ .mode-select-container { display:flex; flex-direction:column; align-items:stretch; gap:7px; }
+.mode-select { width:100%; padding:10px 12px; border:1px solid #6868a8; border-radius:7px; background:#292955; color:#fff; font-size:14px; }
+.mode-select:focus { outline:2px solid #00d2d3; outline-offset:2px; }
+.menu-checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.start-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #2879e8, #55a6ff);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+.start-btn:hover {
+    filter: brightness(1.1);
+}
+
+/* =========================
+   TOWER ANIMATION OVERLAY
+========================= */
+
+.tower-anim-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #000;
+    z-index: 2000;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.tower-scene {
+    text-align: center;
+    transform: scale(0.8);
+    transition: transform 0.6s ease;
+}
+
+.tower-scene.active {
+    transform: scale(1);
+}
+
+.tower-graphic {
+    font-size: 40px;
+    letter-spacing: 5px;
+    margin-bottom: 15px;
+    background: #252550;
+    padding: 20px;
+    border-radius: 10px;
+    border: 2px solid #00d2d3;
+}
+
+.tower-text {
+    font-size: 20px;
+    font-weight: bold;
+    color: #00d2d3;
+}
+
+/* 左右からの黒幕シャッター */
+.shutter-left, .shutter-right {
+    position: fixed;
+    top: 0; width: 50%; height: 100%;
+    background: #0b0b16;
+    z-index: 1999;
+    transition: transform 0.4s ease-in-out;
+    pointer-events: none;
+}
+.shutter-left { left: 0; transform: translateX(-100%); }
+.shutter-right { right: 0; transform: translateX(100%); }
+
+.shutter-closed .shutter-left { transform: translateX(0); }
+.shutter-closed .shutter-right { transform: translateX(0); }
+
+
+/* =========================
+   ANSWER FORMATS: INPUT / ORDER / MULTI
+========================= */
+.answer-input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #666;
+    border-radius: 7px;
+    background: #121224;
+    color: white;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+.answer-submit, .order-action-btn {
+    border: 1px solid #00d2d3;
+    border-radius: 7px;
+    background: #174b58;
+    color: white;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.answer-submit { width: 100%; margin-top: 8px; }
+.choice-selected { background: #3d4c86 !important; border-color: #00d2d3 !important; }
+.order-instruction { font-size: 12px; color: #bfc7ff; margin: 0 0 8px; }
+.order-sequence { min-height: 42px; padding: 8px; margin: 8px 0; border: 1px dashed #777; border-radius: 6px; line-height: 1.6; }
+.order-actions { display: flex; gap: 8px; margin-top: 8px; }
+.order-actions button { flex: 1; }
+
+.answer-reveal { margin-top: 10px; padding: 9px 11px; border-left: 4px solid #35d07f; background: rgba(53,208,127,.12); border-radius: 5px; }
+.gameover-card { max-height: 92vh; overflow-y: auto; }
+.history-list { max-height: 58vh; overflow-y: auto; text-align: left; margin: 10px 0 16px; }
+.history-item { background: #101027; border: 1px solid #34345e; border-radius: 7px; padding: 9px 11px; margin: 7px 0; line-height: 1.55; overflow-wrap: anywhere; }
+.history-item summary { cursor: pointer; font-weight: bold; }
+.history-item > div { margin-top: 7px; font-size: 13px; }
+.history-question { margin-top: 10px !important; }
+
+.error-line-list{display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0 14px;width:100%;}
+.error-line-btn{text-align:left;white-space:normal;line-height:1.45;font-size:0.95rem;}
+.error-answer-label{display:block;text-align:left;font-weight:700;margin:8px 0 4px;width:100%;}
+#errorWrongInput,#errorCorrectInput{width:100%;box-sizing:border-box;}
+
+
+/* Ver2.0.4: フラッシュカード・血肉化モード */
+.panel-empty-note {
+    grid-column: 1 / -1;
+    padding: 16px;
+    text-align: center;
+    color: #ffd98a;
+    background: rgba(255, 217, 138, .08);
+    border: 1px solid rgba(255, 217, 138, .35);
+    border-radius: 8px;
+}
+.flashcard-card {
+    min-height: 260px;
+    padding: 22px 18px;
+    border-radius: 12px;
+    border: 2px solid #8e6be8;
+    background: linear-gradient(145deg, #292955, #171733);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+    user-select: none;
+    touch-action: pan-y;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.flashcard-side-label { color:#b9a2ff; font-size:13px; font-weight:bold; }
+.flashcard-main-text { font-size:19px; line-height:1.65; white-space:pre-wrap; }
+.flashcard-progress { text-align:center; color:#c8c8e8; font-size:13px; margin:4px 0 10px; }
+.flashcard-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:12px; }
+.flashcard-actions button {
+    padding:10px 5px; border:1px solid #6868a8; border-radius:7px;
+    background:#292955; color:white; font-weight:bold;
+}
+.flashcard-hint { text-align:center; color:#bdbdd8; font-size:11px; line-height:1.5; margin-top:10px; }
+.blood-feedback-overlay, .blood-rest-overlay {
+    position:fixed; inset:0; z-index:14000; display:none;
+    align-items:center; justify-content:center; padding:24px;
+    background:rgba(5,5,14,.96);
+}
+.blood-feedback-answer {
+    color:#fff; font-size:clamp(28px,7vw,52px); font-weight:900;
+    line-height:1.5; text-align:center; white-space:pre-wrap;
+    overflow-wrap:anywhere; max-width:900px;
+}
+.blood-rest-card {
+    width:min(92vw,440px); padding:28px 20px; text-align:center;
+    border:2px solid #8e6be8; border-radius:14px; background:#1a1a3a;
+}
+.blood-rest-title { font-size:24px; font-weight:bold; color:#d7c7ff; margin-bottom:12px; }
+.blood-rest-countdown { font-size:42px; font-weight:900; }
+@media(max-width:380px) {
+    .flashcard-card { min-height:230px; padding:16px 12px; }
+    .flashcard-main-text { font-size:17px; }
+    .flashcard-actions button { font-size:12px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- シャッターアニメーション用要素 -->
+<div class="shutter-left" id="shutterLeft"></div>
+<div class="shutter-right" id="shutterRight"></div>
+
+<div class="tower-anim-overlay" id="towerAnimOverlay">
+    <div class="tower-scene" id="towerScene">
+        <div class="tower-graphic" id="towerGraphic">🏰 ➡️ 🗼</div>
+        <div class="tower-text" id="towerAnimText">第 2 階層へ移動中...</div>
+    </div>
+</div>
+
+<!-- スタート/設定/ゲームオーバー メニューモーダル -->
+<div class="menu-overlay" id="menuModal">
+    <div class="menu-card">
+        <div class="menu-title" id="menuTitle">2学期期末対策！コマンドバトル Ver3.0.0</div>
+        
+        <div class="menu-section">
+            <span class="menu-label">🎮 モード</span>
+            <label class="menu-checkbox-container mode-select-container">モード選択
+                <select id="settingMode" class="mode-select" aria-label="モード選択">
+                    <option value="normal">ノーマル</option>
+                    <option value="practice">練習モード（制限時間1.5倍・被ダメージ半減）</option>
+                    <option value="fast">高速モード（解説後、コマンド選択を省略）</option>
+                    <option value="ultra">超時短モード（正解時の解説・階移動演出・次ステージ表示を省略）</option>
+                    <option value="tower">千里の道も一歩から（全50階・全難易度パネル）</option>
+                    <option value="blood">血肉化モード（超高速アウトプット・25問ごとに休憩）</option>
+                </select>
+            </label>
+        </div>
+        <div class="menu-section">
+            <span class="menu-label">📚 出題範囲（教科×難易度）</span>
+            <div class="range-actions"><button type="button" onclick="setAllRanges(true)">全て選択</button><button type="button" onclick="setAllRanges(false)">全て選択解除</button></div>
+            <div id="rangeSelector" class="range-selector"></div>
+            <div class="range-note">選択した組み合わせから出題。何も選ばない場合は全範囲。</div>
+            <div id="questionDataStatus" role="status" aria-live="polite">問題データの状態を確認中…</div>
+            <div class="completion-box" id="menuCompletionBox">問題コンプ率：<strong id="menuCompletionRate">0%</strong><span id="menuCompletionCount">（0 / 0問）</span></div>
+        </div>
+
+        <div class="menu-section">
+            <span class="menu-label">⚡ スキルシステム</span>
+            <label class="menu-checkbox-container">
+                <input type="checkbox" id="settingSkill" checked>
+                5ステージごとのボス撃破時にスキルを1つ選択できる（血肉化モードではスキル無効）
+            </label>
+        </div>
+
+        <div class="menu-section">
+            <span class="menu-label">🔥 連続正解の引き継ぎ</span>
+            <label class="menu-checkbox-container">
+                <input type="checkbox" id="settingCarryCombo" checked>
+                ステージクリア時のコンボ倍率を次のステージへ持ち越す
+            </label>
+        </div>
+
+        <button class="start-btn" type="button" onclick="openFlashcards()" style="margin-top:6px;background:linear-gradient(135deg,#8e6be8,#b58cff);">📇 単語フラッシュカード</button>
+        <button class="start-btn" id="menuStartBtn" onclick="applySettingsAndStart()">ゲームスタート</button>
+        <div class="menu-version">Ver 3.0.0</div>
+    </div>
+</div>
+
+<div class="game-container">
+
+    <!-- =========================
+         STAGE HEADER
+    ========================== -->
+
+    <div class="stage-header">
+        <span id="stageTitle">STAGE 1</span>
+        <span id="bossTag" class="boss-badge" style="display:none;">BOSS BATTLE</span>
+    </div>
+    <div class="completion-box game-completion-box">問題コンプ率：<strong id="gameCompletionRate">0%</strong><span id="gameCompletionCount">（0 / 0問）</span></div>
+
+    <!-- =========================
+         BATTLE FIELD
+    ========================== -->
+
+    <div class="battle-field">
+        <div class="enemy-display">
+            <div class="enemy-icon" id="enemyIcon">👾</div>
+            <div style="font-weight:bold;font-size:16px;" id="enemyName">期末のモンスター</div>
+        </div>
+
+        <div class="status-box">
+            <div class="status-header">
+                <span>敵 HP</span>
+                <span id="enemyHpText">200 / 200</span>
+            </div>
+            <div class="hp-bar-bg">
+                <div class="hp-bar-fill enemy-hp" id="enemyHpBar" style="width:100%"></div>
+            </div>
+        </div>
+
+        <div class="status-box">
+            <div class="status-header">
+                <span>自分 HP</span>
+                <span id="playerHpText">100 / 100</span>
+            </div>
+            <div class="hp-bar-bg">
+                <div class="hp-bar-fill player-hp" id="playerHpBar" style="width:100%"></div>
+            </div>
+        </div>
+
+        <div class="combo-badge" id="comboBadge">🔥 0 連続正解中</div>
+        <div class="tower-info" id="towerInfo" style="display:none;" aria-live="polite"></div>
+    </div>
+
+    <!-- =========================
+         LOG
+    ========================== -->
+
+    <div class="log-area" id="logArea">
+        攻撃コマンドパネルを1つ選択してください！
+    </div>
+
+    <!-- =========================
+         COMMAND SELECTION
+    ========================== -->
+
+    <div id="panelSelection">
+        <div class="section-title">難易度・回答形式を選択</div>
+        <div class="panel-grid" id="panelGrid"></div>
+    </div>
+
+    <!-- =========================
+         QUESTION AREA
+    ========================== -->
+
+    <div id="questionArea">
+        <div class="question-card">
+            <div class="question-header">
+                <span class="question-category" id="questionCategory">幾何</span>
+                <span class="timer" id="timer">30秒</span>
+            </div>
+            <div id="timerGauge"><div id="timerGaugeFill"></div></div>
+            <div class="question-text" id="questionText">問題</div>
+            <div class="choice-grid" id="choiceGrid"></div>
+        </div>
+    </div>
+
+    <!-- =========================
+         RESULT
+    ========================== -->
+
+    <div class="result-area" id="resultArea">
+        <div class="result-title" id="resultTitle">正解！</div>
+        <div class="result-detail" id="resultDetail"></div>
+        <div id="skillPickArea" style="display:none; margin-top:18px;">
+            <div style="font-weight:bold; margin-bottom:8px;">🎁 ボス撃破報酬：スキルを1つ選ぼう！</div>
+            <div id="skillChoices" class="skill-choices"></div>
+            <div id="ownedSkillsText" style="font-size:12px; opacity:.85; margin-top:10px;"></div>
+        </div>
+        <button class="next-btn" id="nextQuestionBtn" onclick="continueAfterResult()" style="display:none; margin-top:16px;">次の問題へ（攻撃コマンド選択）</button>
+    </div>
+
+    <!-- =========================
+         NEXT STAGE
+    ========================== -->
+
+    <button class="next-btn" id="nextStageBtn" onclick="startNextStageTransition()">
+        次のステージへ進む
+    </button>
+
+</div>
+
+<div class="menu-overlay" id="gameOverModal" style="display:none; z-index:10000;">
+  <div class="menu-card gameover-card">
+    <div class="menu-title" id="gameOverTitle">GAME OVER｜リザルト</div>
+    <p id="gameOverSummary" style="margin:10px 0 14px; line-height:1.6;"></p>
+    <div id="gameOverList" class="history-list"></div>
+    <button class="start-btn" type="button" onclick="closeGameOverResult()">メニューへ戻る</button>
+  </div>
+</div>
+
+
+<div class="menu-overlay" id="flashcardModal" style="display:none; z-index:11000;">
+    <div class="menu-card" style="max-width:620px;">
+        <div class="menu-title">📇 単語フラッシュカード</div>
+        <div class="flashcard-progress" id="flashcardProgress">0 / 0</div>
+        <div class="flashcard-card" id="flashcardCard" role="button" tabindex="0" aria-label="タップしてカードを裏返す">
+            <div class="flashcard-side-label" id="flashcardSideLabel">問題</div>
+            <div class="flashcard-main-text" id="flashcardText">読み込み中…</div>
+        </div>
+        <div class="flashcard-actions">
+            <button type="button" onclick="previousFlashcard()">前へ</button>
+            <button type="button" onclick="flipFlashcard()">裏返す</button>
+            <button type="button" onclick="nextFlashcard()">次へ</button>
+        </div>
+        <div class="flashcard-hint">カードをタップすると裏返ります。左右どちらへのスワイプでも次のカードへ進みます。</div>
+        <button class="start-btn" type="button" onclick="closeFlashcards()" style="margin-top:16px;">メニューへ戻る</button>
+    </div>
+</div>
+
+<div class="blood-feedback-overlay" id="bloodFeedbackOverlay" aria-live="assertive">
+    <div class="blood-feedback-answer" id="bloodFeedbackAnswer"></div>
+</div>
+
+<div class="blood-rest-overlay" id="bloodRestOverlay">
+    <div class="blood-rest-card">
+        <div class="blood-rest-title">25問達成！ 休憩</div>
+        <div>HPを全回復しました。</div>
+        <div class="blood-rest-countdown" id="bloodRestCountdown">30</div>
+        <div>秒後に再開</div>
+    </div>
+</div>
+
+<script>
+
+/* =========================================================
+   ① GAME STATE & SETTINGS
+========================================================= */
+
+let stage = 1;
+let player = { maxHp: 100, hp: 100 };
+let enemy = { maxHp: 200, hp: 200, isBoss: false };
+let comboCount = 0;
+let comboMultiplierAccum = 1;
+let currentQuestion = null;
+let currentAttack = null;
+let timerInterval = null;
+let timeLeft = 0;
+let answerLocked = false;
+let ownedSkills = { power: 0, guard: 0, heal: 0, critical: 0 };
+let skillRewardPending = false;
+let towerTurnCount = 0;
+let towerGameOver = false;
+let attemptHistory = [];
+// 問題ごとの正解履歴と、直近の不正解からの経過問題数。端末内に保存する。
+let questionProgress = (() => {
+    try {
+        const saved = JSON.parse(localStorage.getItem("commandBattleQuestionProgress_v300") || "{}");
+        return { correctIds: Array.isArray(saved.correctIds) ? saved.correctIds : [], totalAnswered: Number(saved.totalAnswered) || 0, wrongAt: saved.wrongAt && typeof saved.wrongAt === "object" ? saved.wrongAt : {} };
+    } catch (_) { return { correctIds: [], totalAnswered: 0, wrongAt: {} }; }
+})();
+let gameOverShown = false;
+let bloodQuestionCount = 0;
+let bloodRestPending = false;
+let bloodFlowPending = false;
+let bloodRestInterval = null;
+let bloodNextTimeout = null;
+let flashcardDeck = [];
+let flashcardIndex = 0;
+let flashcardShowingBack = false;
+let flashcardTouchStartX = null;
+
+const skillCatalog = {
+    power: { name: "剛撃", icon: "⚔️", description: "与えるダメージがレベルごとに12%アップ" },
+    guard: { name: "守護", icon: "🛡️", description: "受けるダメージがレベルごとに10%ダウン（最大50%）" },
+    heal: { name: "吸収", icon: "💚", description: "正解するたび、レベルごとにHPを4回復" },
+    critical: { name: "会心術", icon: "✨", description: "クリティカル時の倍率がレベルごとに+0.1" }
+};
+
+// ユーザー設定値
+let gameSettings = {
+    subjectFilter: "all",
+    selectedRanges: {},
+    towerMode: false,
+    fastMode: false,
+    ultraFastMode: false,
+    skillEnabled: true,
+    practiceMode: false,
+    bloodMode: false,
+    carryCombo: true
+};
+
+
+/* =========================================================
+   ② SUBJECTS
+========================================================= */
+
+const subjects = [
+    { id: "modern", name: "現代文", icon: "📖" },
+    { id: "classical", name: "古典", icon: "📜" },
+    { id: "algebra", name: "代数", icon: "📈" },
+    { id: "math", name: "幾何", icon: "📐" },
+    { id: "scienceA", name: "理科A", icon: "🧪" },
+    { id: "scienceB", name: "理科B", icon: "🧬" },
+    { id: "history", name: "歴史", icon: "🏯" },
+    { id: "geography", name: "地理", icon: "🌏" },
+    { id: "english", name: "英語", icon: "🔤" },
+    { id: "systan", name: "シス単", icon: "📘" },
+    { id: "art", name: "美術", icon: "🎨" },
+    { id: "technology", name: "技術", icon: "🛠️" },
+    { id: "health", name: "保健", icon: "🏥" },
+    { id: "music", name: "音楽", icon: "🎵" }
+];
+
+
+/* =========================================================
+   ③ DIFFICULTY
+========================================================= */
+
+const difficulty = {
+    1: { name: "★1 基礎", attack: 15, damage: 10, time: 15, className: "diff-1" },
+    2: { name: "★2 標準", attack: 30, damage: 25, time: 30, className: "diff-2" },
+    3: { name: "★3 発展", attack: 60, damage: 34, time: 60, className: "diff-3" },
+    4: { name: "★4 ボーナス", attack: 60, damage: 10, time: 60, className: "diff-4" }
+};
+
+
+/* =========================================================
+   ④ ENEMIES
+========================================================= */
+
+const normalEnemies = ["👾", "🐉", "🗿", "👻", "🤖", "🦇"];
+const bossEnemies = ["👑", "🔥", "👺", "👹"];
+
+
+/* =========================================================
+   ⑤ QUESTION BANK (教科別問題データ)
+========================================================= */
+
+/*
+ * Ver3.0.0: 問題バンクは外部JSONから読み込む。
+ * GitHub Pages公開後、QUESTION_DATA_URLを実際のURLに変更する。
+ *
+ * compact JSON:
+ * {
+ *   "v": 1,
+ *   "s": {
+ *     "gr": {
+ *       "近畿・自然": [
+ *         ["001", 1, "c", "問題文", [["選択肢A", "選択肢B"], 0], "解説"]
+ *       ]
+ *     }
+ *   }
+ * }
+ *
+ * row = [短いID, 難易度, 形式コード, 問題文, 形式別データ, 解説]
+ */
+const QUESTION_DATA_URL =
+    "https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/questions.json";
+
+let questionBank = [];
+
+const compactSubjectMap = {
+    mo: "modern",
+    cl: "classical",
+    al: "algebra",
+    gm: "math",
+    sa: "scienceA",
+    sb: "scienceB",
+    hi: "history",
+    gr: "geography",
+    en: "english",
+    sy: "systan",
+    ar: "art",
+    te: "technology",
+    he: "health",
+    mu: "music"
+};
+
+const compactTypeMap = {
+    c: "choice",
+    i: "input",
+    m: "multi",
+    o: "order",
+    e: "errorcorrection",
+    f: "multiinput"
+};
+
+function decodeCompactQuestionData(data) {
+    if (!data || data.v !== 1 || !data.s || typeof data.s !== "object" || Array.isArray(data.s)) {
+        throw new Error("JSON形式が不正です。v:1 と s オブジェクトを確認してください。");
+    }
+
+    const decoded = [];
+    const usedIds = new Set();
+
+    for (const [subjectKey, categories] of Object.entries(data.s)) {
+        const subject = compactSubjectMap[subjectKey];
+        if (!subject) throw new Error(`未定義の教科コード: ${subjectKey}`);
+        if (!categories || typeof categories !== "object" || Array.isArray(categories)) {
+            throw new Error(`${subjectKey} のカテゴリーデータが不正です。`);
+        }
+
+        for (const [category, rows] of Object.entries(categories)) {
+            if (!Array.isArray(rows)) throw new Error(`${subjectKey}/${category} は配列にしてください。`);
+
+            for (let index = 0; index < rows.length; index++) {
+                const row = rows[index];
+                if (!Array.isArray(row) || row.length !== 6) {
+                    throw new Error(`${subjectKey}/${category} の ${index + 1} 問目: 1行6要素ではありません。`);
+                }
+
+                const [shortId, difficulty, typeCode, questionText, payload, explanation] = row;
+                if (!(typeof shortId === "string" || Number.isInteger(shortId))) {
+                    throw new Error(`${subjectKey}/${category} の ${index + 1} 問目: IDが不正です。`);
+                }
+                if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 4) {
+                    throw new Error(`${subjectKey}/${category}/${shortId}: 難易度は1〜4にしてください。`);
+                }
+                if (!compactTypeMap[typeCode]) {
+                    throw new Error(`${subjectKey}/${category}/${shortId}: 未定義の形式コード ${typeCode}`);
+                }
+                if (typeof questionText !== "string" || typeof explanation !== "string") {
+                    throw new Error(`${subjectKey}/${category}/${shortId}: 問題文・解説は文字列にしてください。`);
+                }
+
+                const id = `${subjectKey}_${shortId}`;
+                if (usedIds.has(id)) throw new Error(`問題IDが重複しています: ${id}`);
+                usedIds.add(id);
+
+                const type = compactTypeMap[typeCode];
+                const q = {
+                    id,
+                    subject,
+                    category,
+                    difficulty,
+                    type,
+                    question: questionText,
+                    explanation
+                };
+
+                if (!Array.isArray(payload)) {
+                    throw new Error(`${id}: 形式別データは配列にしてください。`);
+                }
+
+                switch (typeCode) {
+                    case "c":
+                        if (payload.length !== 2 || !Array.isArray(payload[0]) || !Number.isInteger(payload[1])) {
+                            throw new Error(`${id}: c形式は [選択肢配列, 正解番号] です。`);
+                        }
+                        q.choices = payload[0];
+                        q.answer = payload[1];
+                        break;
+
+                    case "i":
+                        if (payload.length !== 1 || !Array.isArray(payload[0])) {
+                            throw new Error(`${id}: i形式は [正解文字列配列] です。`);
+                        }
+                        q.acceptedAnswers = payload[0];
+                        break;
+
+                    case "m":
+                        if (payload.length !== 2 || !Array.isArray(payload[0]) || !Array.isArray(payload[1])) {
+                            throw new Error(`${id}: m形式は [選択肢配列, 正解番号配列] です。`);
+                        }
+                        q.choices = payload[0];
+                        q.answers = payload[1];
+                        break;
+
+                    case "o":
+                        if (payload.length !== 2 || !Array.isArray(payload[0]) || !Array.isArray(payload[1])) {
+                            throw new Error(`${id}: o形式は [項目配列, 正しい順番の番号配列] です。`);
+                        }
+                        q.items = payload[0];
+                        q.correctOrder = payload[1];
+                        break;
+
+                    case "e":
+                        if (payload.length !== 4 || !Array.isArray(payload[0]) || !Number.isInteger(payload[1])) {
+                            throw new Error(`${id}: e形式は [英文配列, 正解行, 誤り, 正しい形] です。`);
+                        }
+                        q.lines = payload[0];
+                        q.correctLine = payload[1];
+                        q.wrongPart = payload[2];
+                        q.correctPart = payload[3];
+                        break;
+
+                    case "f":
+                        if (payload.length !== 2 || !Array.isArray(payload[0]) || !Array.isArray(payload[1])) {
+                            throw new Error(`${id}: f形式は [入力欄配列, 正解候補配列] です。`);
+                        }
+                        q.fields = payload[0];
+                        q.acceptedFields = payload[1];
+                        break;
+                }
+
+                decoded.push(q);
+            }
+        }
+    }
+
+    return decoded;
+}
+
+function setQuestionDataStatus(message, state = "info") {
+    const element = document.getElementById("questionDataStatus");
+    if (!element) return;
+    element.textContent = message;
+    element.dataset.state = state;
+}
+
+async function loadQuestionBank() {
+    if (!QUESTION_DATA_URL || QUESTION_DATA_URL.includes("YOUR-USERNAME") ||
+        QUESTION_DATA_URL.includes("YOUR-REPOSITORY")) {
+        questionBank = [];
+        setQuestionDataStatus("GitHub Pages公開後、QUESTION_DATA_URLを設定してください。", "warning");
+        return false;
+    }
+
+    setQuestionDataStatus("GitHubから問題データを読み込み中…", "info");
+
+    try {
+        const response = await fetch(QUESTION_DATA_URL, { cache: "no-cache" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        questionBank = decodeCompactQuestionData(data);
+        const count = questionBank.length;
+        setQuestionDataStatus(
+            count ? `問題データ読込完了：${count.toLocaleString()}問` : "接続成功：問題データはまだ0問です。",
+            count ? "success" : "warning"
+        );
+        return true;
+    } catch (error) {
+        questionBank = [];
+        console.error("問題データの読み込みに失敗しました:", error);
+        setQuestionDataStatus(
+            `問題データを読み込めませんでした（${error.message}）。URL・公開設定・通信制限を確認してください。`,
+            "error"
+        );
+        return false;
+    }
+}
+
+
+/* =========================================================
+   ⑥ SETTINGS & MENU CONTROLS
+========================================================= */
+
+function buildRangeSelector() {
+    const box = document.getElementById("rangeSelector"); if (!box || box.dataset.built) return;
+    box.dataset.built = "1";
+    box.innerHTML = subjects.map(sub => `<div class="range-row"><div class="range-subject"><strong>${sub.icon} ${sub.name}</strong><label class="range-subject-all"><input type="checkbox" class="subject-range-all" data-sub="${sub.id}" checked>全</label></div>${[1,2,3,4].map(d=>`<label><input type="checkbox" data-sub="${sub.id}" data-diff="${d}" checked>★${d}</label>`).join("")}</div>`).join("");
+    box.addEventListener("change", event => {
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement)) return;
+        if (target.classList.contains("subject-range-all")) {
+            box.querySelectorAll(`input[data-sub="${target.dataset.sub}"][data-diff]`).forEach(el => el.checked = target.checked);
+        } else if (target.hasAttribute("data-diff")) {
+            syncSubjectRangeCheckbox(target.dataset.sub);
+        }
+        updateCompletionUI();
+    });
+}
+function syncSubjectRangeCheckbox(subjectId) {
+    const box = document.querySelector(`#rangeSelector .subject-range-all[data-sub="${subjectId}"]`);
+    if (!box) return;
+    const checks = [...document.querySelectorAll(`#rangeSelector input[data-sub="${subjectId}"][data-diff]`)];
+    const count = checks.filter(el => el.checked).length;
+    box.checked = count === checks.length;
+    box.indeterminate = count > 0 && count < checks.length;
+}
+function setAllRanges(value) {
+    document.querySelectorAll('#rangeSelector input[type="checkbox"]').forEach(el=>{el.checked=value;el.indeterminate=false;});
+    updateCompletionUI();
+}
+function readSelectedRanges() { const out={}; document.querySelectorAll('#rangeSelector input[data-diff]').forEach(el=>{if(el.checked)(out[el.dataset.sub] ||= []).push(Number(el.dataset.diff));}); return out; }
+function rangeIsSelected(subject,diff) { const ranges=gameSettings.selectedRanges||{}; return Object.keys(ranges).length===0 || (ranges[subject]||[]).includes(diff); }
+
+function applySettingsAndStart() {
+    if (!questionBank.length) {
+        setQuestionDataStatus("問題データが0問のため開始できません。JSONの登録と読み込み状態を確認してください。", "warning");
+        return;
+    }
+    if (window.startingGame) return;
+    window.startingGame = true;
+    const selectedMode = document.getElementById("settingMode").value;
+    gameSettings.towerMode = selectedMode === "tower";
+    gameSettings.bloodMode = selectedMode === "blood";
+    gameSettings.fastMode = !gameSettings.towerMode && ["fast", "ultra", "blood"].includes(selectedMode);
+    gameSettings.ultraFastMode = !gameSettings.towerMode && ["ultra", "blood"].includes(selectedMode);
+    if (player.hp <= 0) {
+        attemptHistory = [];
+        gameOverShown = false;
+        bloodQuestionCount = 0;
+        bloodRestPending = false;
+        bloodFlowPending = false;
+        clearTimeout(bloodNextTimeout);
+        clearInterval(bloodRestInterval);
+    }
+    gameSettings.selectedRanges = readSelectedRanges();
+    gameSettings.subjectFilter = "all";
+    updateCompletionUI();
+    gameSettings.skillEnabled = document.getElementById("settingSkill").checked && !gameSettings.bloodMode;
+    gameSettings.practiceMode = selectedMode === "practice";
+    gameSettings.carryCombo = document.getElementById("settingCarryCombo").checked;
+
+    document.getElementById("menuModal").style.display = "none";
+    document.getElementById("menuStartBtn").disabled = true;
+    setTimeout(() => { window.startingGame = false; document.getElementById("menuStartBtn").disabled = false; }, 300);
+
+    // ゲームリセットまたは再開
+    if (player.hp <= 0) {
+        attemptHistory = [];
+        gameOverShown = false;
+        bloodQuestionCount = 0;
+        bloodRestPending = false;
+        bloodFlowPending = false;
+        document.getElementById("gameOverModal").style.display = "none";
+        stage = 1;
+        player.hp = player.maxHp;
+        comboCount = 0;
+        comboMultiplierAccum = 1;
+        ownedSkills = { power: 0, guard: 0, heal: 0, critical: 0 };
+        skillRewardPending = false;
+        initStage();
+    } else if (stage === 1 && enemy.hp === enemy.maxHp) {
+        initStage();
+    }
+}
+
+function showMenu(isGameOver = false) {
+    const modal = document.getElementById("menuModal");
+    const title = document.getElementById("menuTitle");
+    const btn = document.getElementById("menuStartBtn");
+
+    if (isGameOver) {
+        title.innerText = "GAME OVER - 設定変更して再挑戦";
+        btn.innerText = "リトライする";
+    } else {
+        title.innerText = "2学期期末対策！コマンドバトル Ver3.0.0";
+        btn.innerText = "ゲームスタート";
+    }
+    modal.style.display = "flex";
+}
+
+
+/* =========================================================
+   ⑦ GET QUESTION
+========================================================= */
+
+function getAnswerFormat(question) {
+    const type = question?.type || "choice";
+    if (type === "multi") return "multi";
+    if (type === "choice") return "single";
+    return "written";
+}
+function getAnswerFormatLabel(format) {
+    return format === "multi" ? "複数選択" : format === "written" ? "記述" : "単発";
+}
+
+function getProgressRangeQuestions() {
+    const selected = readSelectedRanges();
+    const hasSelection = Object.keys(selected).length > 0;
+    return questionBank.filter(q => !hasSelection || (selected[q.subject] || []).includes(q.difficulty));
+}
+function updateCompletionUI() {
+    const all = getProgressRangeQuestions();
+    const total = all.length;
+    const completed = all.filter(q => questionProgress.correctIds.includes(q.id)).length;
+    const rate = total ? Math.floor(completed / total * 100) : 0;
+    ["menu", "game"].forEach(prefix => {
+        const rateEl = document.getElementById(prefix + "CompletionRate");
+        const countEl = document.getElementById(prefix + "CompletionCount");
+        if (rateEl) rateEl.textContent = rate + "%";
+        if (countEl) countEl.textContent = `（${completed} / ${total}問）`;
+    });
+}
+function saveQuestionProgress() {
+    try { localStorage.setItem("commandBattleQuestionProgress_v300", JSON.stringify(questionProgress)); } catch (_) {}
+}
+function getQuestionSelectionWeight(question) {
+    // その問題を間違えた後の5問は1/10、6問目以降は4倍。
+    const wrongAt = questionProgress.wrongAt[question.id];
+    if (Number.isFinite(wrongAt)) {
+        const elapsed = questionProgress.totalAnswered - wrongAt;
+        if (elapsed < 5) return 0.1;
+        return 4;
+    }
+    // 一度でも正解した問題は通常の1/4。
+    return questionProgress.correctIds.includes(question.id) ? 0.25 : 1;
+}
+function weightedQuestionPick(pool) {
+    const weighted = pool.map(question => ({ question, weight: getQuestionSelectionWeight(question) }));
+    const total = weighted.reduce((sum, item) => sum + item.weight, 0);
+    let roll = Math.random() * total;
+    for (const item of weighted) {
+        roll -= item.weight;
+        if (roll < 0) return item.question;
+    }
+    return weighted[weighted.length - 1].question;
+}
+function updateQuestionProgress(correct) {
+    if (!currentQuestion || !currentQuestion.id || currentQuestion.id === "dummy") return;
+    questionProgress.totalAnswered++;
+    if (correct) {
+        if (!questionProgress.correctIds.includes(currentQuestion.id)) questionProgress.correctIds.push(currentQuestion.id);
+        delete questionProgress.wrongAt[currentQuestion.id];
+    } else {
+        questionProgress.wrongAt[currentQuestion.id] = questionProgress.totalAnswered;
+    }
+    saveQuestionProgress();
+    updateCompletionUI();
+}
+
+function getQuestion(subjectId, diff, answerFormat = null) {
+    // 科目・難易度・回答形式・選択範囲をすべて厳密に一致させる。
+    // 条件に合う問題がない場合、別範囲の問題へフォールバックしない。
+    let pool = questionBank.filter(q =>
+        q.subject === subjectId &&
+        q.difficulty === diff &&
+        (!answerFormat || getAnswerFormat(q) === answerFormat) &&
+        (gameSettings.towerMode || rangeIsSelected(q.subject, q.difficulty))
+    );
+    if (gameSettings.subjectFilter !== "all") {
+        pool = pool.filter(q => q.subject === gameSettings.subjectFilter);
+    }
+    if (pool.length === 0) {
+        return {
+            id: "dummy", subject: subjectId, category: "準備中", difficulty: diff,
+            type: "choice", question: "選択した範囲・回答形式に該当する問題がありません。",
+            choices: ["確認", "戻る", "設定", "続ける"], answer: 0,
+            explanation: "選択範囲内にこの回答形式の問題が登録されていません。"
+        };
+    }
+    return weightedQuestionPick(pool);
+}
+
+
+/* =========================================================
+   ⑧ STAGE INITIALIZATION
+========================================================= */
+
+function initStage() {
+    enemy.isBoss = (stage % 5 === 0);
+    const baseHp = enemy.isBoss ? 250 : 120;
+    enemy.maxHp = Math.floor(baseHp * (1 + (stage - 1) * 0.16));
+    enemy.hp = enemy.maxHp;
+    towerTurnCount = 0;
+    towerGameOver = false;
+    // 次の階へ進むごとに最大HPを30増やし、現在HPも増加分の30だけ回復する。
+    player.maxHp = 100 + (stage - 1) * 30;
+    if (stage === 1) player.hp = player.maxHp;
+    else player.hp = Math.min(player.maxHp, player.hp + 30);
+
+    if (!gameSettings.carryCombo) {
+        comboCount = 0;
+        comboMultiplierAccum = 1;
+    }
+
+    document.getElementById("stageTitle").innerText = `STAGE ${stage}`;
+    document.getElementById("bossTag").style.display = enemy.isBoss ? "inline-block" : "none";
+
+    const pool = enemy.isBoss ? bossEnemies : normalEnemies;
+    document.getElementById("enemyIcon").innerText = pool[Math.floor(Math.random() * pool.length)];
+    document.getElementById("enemyName").innerText = enemy.isBoss ? `STAGE ${stage} の大ボス` : `期末のモンスター Lv.${stage}`;
+
+    document.getElementById("panelSelection").style.display = "block";
+    document.getElementById("questionArea").style.display = "none";
+    document.getElementById("resultArea").style.display = "none";
+    document.getElementById("nextStageBtn").style.display = "none";
+    document.getElementById("skillPickArea").style.display = "none";
+    skillRewardPending = false;
+
+    const playerStatus = document.getElementById("playerHpText")?.closest(".status-box");
+    if (playerStatus) playerStatus.style.display = "flex";
+    updateUI();
+    generateAttackPanels();
+    addLog(`<b>STAGE ${stage}</b> 開始！` + (gameSettings.towerMode ? `（制限 ${enemy.isBoss ? 15 : 10} ターン）` : "") + (enemy.isBoss ? " ⚠️ ボスが現れた！" : ""));
+    if (gameSettings.bloodMode && !bloodFlowPending && !bloodRestInterval) autoPickBloodPanel();
+}
+
+
+/* =========================================================
+   ⑨ GENERATE ATTACK PANELS
+========================================================= */
+
+function generateAttackPanels() {
+    const grid = document.getElementById("panelGrid");
+    grid.innerHTML = "";
+    const formats = ["single", "written", "multi"];
+    const eligible = [];
+    for (const subject of subjects) {
+        for (const diff of [1,2,3,4]) {
+            if (!gameSettings.towerMode && !rangeIsSelected(subject.id, diff)) continue;
+            for (const format of formats) {
+                const hasQuestion = questionBank.some(q =>
+                    q.subject === subject.id &&
+                    q.difficulty === diff &&
+                    getAnswerFormat(q) === format &&
+                    (gameSettings.towerMode || rangeIsSelected(q.subject, q.difficulty))
+                );
+                if (hasQuestion) eligible.push({subject, diff, format});
+            }
+        }
+    }
+
+    // 選択範囲に該当する問題がない場合、全範囲から補充しない。
+    if (!eligible.length) {
+        const note = document.createElement("div");
+        note.className = "panel-empty-note";
+        note.textContent = "選択した範囲に出題できる問題がありません。範囲設定を確認してください。";
+        grid.appendChild(note);
+        return;
+    }
+    const subjectWeights = { technology: 0.6, art: 0.7, music: 0.3, health: 0.4 };
+    const bySubject = new Map();
+    for (const item of eligible) {
+        if (!bySubject.has(item.subject.id)) bySubject.set(item.subject.id, []);
+        bySubject.get(item.subject.id).push(item);
+    }
+    const availableSubjects = [...bySubject.entries()].map(([id, items]) => ({
+        id, items, weight: subjectWeights[id] ?? 1
+    }));
+    function weightedPanelPick() {
+        const total = availableSubjects.reduce((sum, entry) => sum + entry.weight, 0);
+        let r = Math.random() * total;
+        let chosen = availableSubjects[availableSubjects.length - 1];
+        for (const entry of availableSubjects) {
+            r -= entry.weight;
+            if (r < 0) { chosen = entry; break; }
+        }
+        const list = chosen.items;
+        return list[Math.floor(Math.random() * list.length)];
+    }
+    const picks = Array.from({length: 4}, () => weightedPanelPick());
+    for (const item of picks) {
+        const {subject, diff, format} = item;
+        const setting = { ...difficulty[diff] };
+        if (gameSettings.towerMode && diff === 1) setting.attack = 100 * Math.pow(0.95, stage - 1);
+        if (gameSettings.towerMode && diff === 3) setting.attack = 10 / Math.pow(0.95, stage - 1);
+        const button = document.createElement("button");
+        button.className = `panel-btn ${setting.className}`;
+        button.innerHTML = `<span class="panel-cat">${setting.name}</span><span class="panel-sub">${getAnswerFormatLabel(format)}</span>`;
+        button.onclick = () => selectAttack(subject.id, subject.name, diff, format);
+        grid.appendChild(button);
+    }
+}
+
+function autoPickBloodPanel() {
+    if (!gameSettings.bloodMode || player.hp <= 0 || enemy.hp <= 0 || bloodRestInterval) return;
+    const buttons = [...document.querySelectorAll("#panelGrid .panel-btn")];
+    if (!buttons.length) return;
+    buttons[Math.floor(Math.random() * buttons.length)].click();
+}
+
+function showBloodAnswerFeedback() {
+    const answer = getQuestionAnswerText(currentQuestion) || "正解データなし";
+    document.getElementById("bloodFeedbackAnswer").textContent = answer;
+    document.getElementById("bloodFeedbackOverlay").style.display = "flex";
+}
+
+function startBloodRest() {
+    if (!gameSettings.bloodMode || bloodRestInterval) return;
+    clearInterval(timerInterval);
+    bloodFlowPending = true;
+    bloodRestPending = false;
+    player.hp = player.maxHp;
+    updateUI();
+    const overlay = document.getElementById("bloodRestOverlay");
+    const counter = document.getElementById("bloodRestCountdown");
+    let seconds = 30;
+    counter.textContent = String(seconds);
+    overlay.style.display = "flex";
+    bloodRestInterval = setInterval(() => {
+        seconds--;
+        counter.textContent = String(Math.max(0, seconds));
+        if (seconds <= 0) {
+            clearInterval(bloodRestInterval);
+            bloodRestInterval = null;
+            overlay.style.display = "none";
+            bloodFlowPending = false;
+            generateAttackPanels();
+            autoPickBloodPanel();
+        }
+    }, 1000);
+}
+
+function completeBloodQuestionFlow() {
+    clearTimeout(bloodNextTimeout);
+    document.getElementById("bloodFeedbackOverlay").style.display = "none";
+    if (!gameSettings.bloodMode) return;
+    if (player.hp <= 0 || gameOverShown) {
+        bloodFlowPending = false;
+        return;
+    }
+    if (bloodRestPending) {
+        startBloodRest();
+        return;
+    }
+    bloodFlowPending = false;
+    if (enemy.hp > 0) {
+        document.getElementById("resultArea").style.display = "none";
+        document.getElementById("questionArea").style.display = "none";
+        document.getElementById("panelSelection").style.display = "block";
+        generateAttackPanels();
+        autoPickBloodPanel();
+    }
+}
+
+
+
+function selectAttack(subjectId, subjectName, diff, answerFormat = "single") {
+    if (enemy.hp <= 0) return;
+    clearInterval(timerInterval);
+
+    const setting = { ...difficulty[diff] };
+    if (gameSettings.towerMode && diff === 1) setting.attack = 100 * Math.pow(0.95, stage - 1);
+    if (gameSettings.towerMode && diff === 3) setting.attack = 10 / Math.pow(0.95, stage - 1);
+    currentAttack = { subjectId, subjectName, diff, answerFormat, setting };
+    currentQuestion = prepareQuestionChoices(getQuestion(subjectId, diff, answerFormat));
+
+    addLog(`<b>${subjectName}</b> の ${setting.name}・${getAnswerFormatLabel(answerFormat)} を選択！`);
+    showQuestion();
+}
+
+function prepareQuestionChoices(question) {
+    // 元データを壊さず、選択肢と正解インデックスを対応させてシャッフルする。
+    const copy = { ...question };
+    const type = question.type || "choice";
+    if (["choice", "multi"].includes(type) && Array.isArray(question.choices)) {
+        const shuffled = question.choices.map((text, originalIndex) => ({ text, originalIndex }));
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        copy.choices = shuffled.map(item => item.text);
+        const newIndexForOld = [];
+        shuffled.forEach((item, newIndex) => { newIndexForOld[item.originalIndex] = newIndex; });
+        if (Number.isInteger(question.answer)) copy.answer = newIndexForOld[question.answer];
+        if (Array.isArray(question.answers)) copy.answers = question.answers.map(index => newIndexForOld[index]);
+    }
+    // 並べ替えは表示項目もシャッフルし、正解順のインデックスも付け替える。
+    if (type === "order" && Array.isArray(question.items)) {
+        const shuffledItems = question.items.map((text, originalIndex) => ({ text, originalIndex }));
+        for (let i = shuffledItems.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffledItems[i], shuffledItems[j]] = [shuffledItems[j], shuffledItems[i]];
+        }
+        copy.items = shuffledItems.map(item => item.text);
+        const newIndexForOld = [];
+        shuffledItems.forEach((item, newIndex) => { newIndexForOld[item.originalIndex] = newIndex; });
+        if (Array.isArray(question.correctOrder)) {
+            copy.correctOrder = question.correctOrder.map(oldIndex => newIndexForOld[oldIndex]);
+        }
+    }
+    return copy;
+}
+
+function showQuestion() {
+    answerLocked = false;
+    document.getElementById("panelSelection").style.display = "none";
+    document.getElementById("resultArea").style.display = "none";
+    document.getElementById("questionArea").style.display = "block";
+
+    document.getElementById("questionCategory").innerText = currentQuestion.category;
+    document.getElementById("questionText").innerText = currentQuestion.question;
+
+    const grid = document.getElementById("choiceGrid");
+    grid.innerHTML = "";
+    const type = currentQuestion.type || "choice";
+
+    if (type === "errorcorrection") {
+        const note = document.createElement("div");
+        note.className = "multiinput-note";
+        note.textContent = "① 間違いのある一文を選択 → ② 間違っている部分 → ③ 正しい形、の順に回答してください。";
+        grid.appendChild(note);
+        const lineWrap = document.createElement("div");
+        lineWrap.className = "error-line-list";
+        (currentQuestion.lines || []).forEach((line, index) => {
+            const button = document.createElement("button");
+            button.type = "button"; button.className = "choice-btn error-line-btn";
+            button.textContent = `${index+1}. ${line}`;
+            button.onclick = () => {
+                window.errorSelectedLine = index;
+                lineWrap.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("choice-selected",i===index));
+            };
+            lineWrap.appendChild(button);
+        });
+        grid.appendChild(lineWrap);
+        const wrongLabel=document.createElement("label"); wrongLabel.textContent="間違っている部分"; wrongLabel.className="error-answer-label";
+        const wrongInput=document.createElement("input"); wrongInput.id="errorWrongInput"; wrongInput.className="answer-input"; wrongInput.placeholder="例：to"; wrongInput.autocomplete="off";
+        const correctLabel=document.createElement("label"); correctLabel.textContent="正しい形"; correctLabel.className="error-answer-label";
+        const correctInput=document.createElement("input"); correctInput.id="errorCorrectInput"; correctInput.className="answer-input"; correctInput.placeholder="例：from"; correctInput.autocomplete="off";
+        grid.append(wrongLabel,wrongInput,correctLabel,correctInput);
+        const submit=document.createElement("button"); submit.className="answer-submit"; submit.textContent="3つの回答を送信"; submit.onclick=submitErrorCorrectionAnswer; grid.appendChild(submit);
+        window.errorSelectedLine = null;
+    } else if (type === "input") {
+        const input = document.createElement("input");
+        input.id = "answerInput";
+        input.className = "answer-input";
+        input.type = "text";
+        input.autocomplete = "off";
+        input.placeholder = "答えを入力…";
+        input.setAttribute("aria-label", "答えを入力");
+        input.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                event.stopPropagation();
+                submitInputAnswer();
+            }
+        });
+        grid.appendChild(input);
+        if (currentQuestion.subject === "algebra") buildMathKeyboard(grid);
+        const submit = document.createElement("button");
+        submit.className = "answer-submit";
+        submit.textContent = "回答する";
+        submit.onclick = submitInputAnswer;
+        grid.appendChild(submit);
+        setTimeout(() => input.focus(), 50);
+    } else if (type === "multiinput") {
+        const note = document.createElement("div");
+        note.className = "multiinput-note";
+        note.textContent = "各活用形を入力してください。存在しない形は空欄のままで正解です。";
+        grid.appendChild(note);
+        const fields = currentQuestion.fields || ["未然", "連用", "終止", "連体", "已然", "命令"];
+        const fieldGrid = document.createElement("div");
+        fieldGrid.className = "multiinput-grid";
+        fields.forEach((label, index) => {
+            const cell = document.createElement("div");
+            cell.className = "multiinput-cell";
+            const fieldLabel = document.createElement("label");
+            fieldLabel.htmlFor = `multiInput_${index}`;
+            fieldLabel.textContent = `${label}形`;
+            const input = document.createElement("input");
+            input.id = `multiInput_${index}`;
+            input.className = "multiinput-field";
+            input.type = "text";
+            input.autocomplete = "off";
+            input.setAttribute("aria-label", `${label}形`);
+            input.placeholder = "空欄可";
+            input.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    submitMultiInputAnswer();
+                }
+            });
+            cell.append(fieldLabel, input);
+            fieldGrid.appendChild(cell);
+        });
+        grid.appendChild(fieldGrid);
+        const submit = document.createElement("button");
+        submit.className = "answer-submit";
+        submit.textContent = "6欄を回答する";
+        submit.onclick = submitMultiInputAnswer;
+        grid.appendChild(submit);
+        setTimeout(() => { const first = document.getElementById("multiInput_0"); if (first) first.focus(); }, 50);
+    } else if (type === "order") {
+        const instruction = document.createElement("div");
+        instruction.className = "order-instruction";
+        instruction.textContent = "項目を正しい順番でタップしてください。選んだ順に並びます。";
+        grid.appendChild(instruction);
+        const sequence = document.createElement("div");
+        sequence.id = "orderSequence";
+        sequence.className = "order-sequence";
+        sequence.textContent = "選択した順番がここに表示されます。";
+        grid.appendChild(sequence);
+        const itemGrid = document.createElement("div");
+        itemGrid.className = "choice-grid";
+        currentQuestion.items.forEach((item, index) => {
+            const button = document.createElement("button");
+            button.className = "choice-btn order-item-btn";
+            button.textContent = item;
+            button.dataset.itemIndex = String(index);
+            button.onclick = () => selectOrderItem(index);
+            itemGrid.appendChild(button);
+        });
+        grid.appendChild(itemGrid);
+        const actions = document.createElement("div");
+        actions.className = "order-actions";
+        const undo = document.createElement("button");
+        undo.className = "order-action-btn";
+        undo.textContent = "1つ戻す";
+        undo.onclick = undoOrderItem;
+        const clear = document.createElement("button");
+        clear.className = "order-action-btn";
+        clear.textContent = "やり直す";
+        clear.onclick = clearOrderItems;
+        const submit = document.createElement("button");
+        submit.className = "order-action-btn";
+        submit.textContent = "回答する";
+        submit.onclick = submitOrderAnswer;
+        actions.append(undo, clear, submit);
+        grid.appendChild(actions);
+        window.selectedOrder = [];
+    } else {
+        currentQuestion.choices.forEach((choice, index) => {
+            const button = document.createElement("button");
+            button.className = "choice-btn";
+            button.innerText = choice;
+            if (type === "multi") {
+                button.setAttribute("aria-pressed", "false");
+                button.onclick = () => toggleMultiChoice(index, button);
+            } else {
+                button.onclick = () => answerQuestion(index);
+            }
+            grid.appendChild(button);
+        });
+        if (type === "multi") {
+            window.selectedMulti = [];
+            const submit = document.createElement("button");
+            submit.className = "answer-submit";
+            submit.textContent = "選択した答えで回答する";
+            submit.onclick = submitMultiAnswer;
+            grid.appendChild(submit);
+        }
+    }
+
+    let timeLimit = currentAttack.setting.time;
+    if (gameSettings.bloodMode) {
+        const format = getAnswerFormat(currentQuestion);
+        timeLimit = format === "single" ? 5 : format === "multi" ? 10 : 15;
+    } else {
+        if (type === "errorcorrection") timeLimit = gameSettings.practiceMode ? 120 : 90;
+        // 記述式は入力時間を確保。通常の記述は1.5倍、6欄記述は2倍。
+        if (type === "input") timeLimit = Math.ceil(timeLimit * 1.5);
+        if (type === "multiinput") timeLimit = Math.ceil(timeLimit * 2);
+        if (gameSettings.practiceMode) timeLimit = Math.floor(timeLimit * 1.5);
+    }
+    startTimer(timeLimit);
+}
+
+function selectOrderItem(index) {
+    if (!window.selectedOrder) window.selectedOrder = [];
+    if (window.selectedOrder.includes(index)) return;
+    window.selectedOrder.push(index);
+    refreshOrderUI();
+}
+
+function undoOrderItem() {
+    if (window.selectedOrder && window.selectedOrder.length) window.selectedOrder.pop();
+    refreshOrderUI();
+}
+
+function clearOrderItems() {
+    window.selectedOrder = [];
+    refreshOrderUI();
+}
+
+function refreshOrderUI() {
+    const selected = window.selectedOrder || [];
+    const sequence = document.getElementById("orderSequence");
+    if (sequence) sequence.textContent = selected.length
+        ? selected.map(i => currentQuestion.items[i]).join(" → ")
+        : "選択した順番がここに表示されます。";
+    document.querySelectorAll(".order-item-btn").forEach(button => {
+        const index = Number(button.dataset.itemIndex);
+        button.disabled = selected.includes(index);
+        button.classList.toggle("choice-selected", selected.includes(index));
+    });
+}
+
+function toggleMultiChoice(index, button) {
+    if (!window.selectedMulti) window.selectedMulti = [];
+    const pos = window.selectedMulti.indexOf(index);
+    if (pos >= 0) window.selectedMulti.splice(pos, 1);
+    else window.selectedMulti.push(index);
+    button.classList.toggle("choice-selected", window.selectedMulti.includes(index));
+    button.setAttribute("aria-pressed", String(window.selectedMulti.includes(index)));
+}
+
+function submitInputAnswer() {
+    const input = document.getElementById("answerInput");
+    if (!input || input.disabled) return;
+    answerQuestion(input.value);
+}
+
+function submitErrorCorrectionAnswer() {
+    const wrong=document.getElementById("errorWrongInput"), corrected=document.getElementById("errorCorrectInput");
+    if (!wrong || !corrected || wrong.disabled || corrected.disabled) return;
+    answerQuestion({line:window.errorSelectedLine,wrong:wrong.value,correct:corrected.value});
+}
+
+function submitMultiInputAnswer() {
+    const fields = [...document.querySelectorAll(".multiinput-field")];
+    if (!fields.length || fields.some(field => field.disabled)) return;
+    answerQuestion(fields.map(field => field.value));
+}
+
+function insertMathKey(value) {
+    const input = document.getElementById("answerInput");
+    if (!input || input.disabled) return;
+    const start = Number.isInteger(input.selectionStart) ? input.selectionStart : input.value.length;
+    const end = Number.isInteger(input.selectionEnd) ? input.selectionEnd : start;
+    if (value === "BACKSPACE") {
+        if (start !== end) input.setRangeText("", start, end, "end");
+        else if (start > 0) input.setRangeText("", start - 1, start, "end");
+    } else if (value === "CLEAR") {
+        input.value = "";
+        input.setSelectionRange(0, 0);
+    } else if (value === "SPACE") {
+        input.setRangeText(" ", start, end, "end");
+    } else {
+        input.setRangeText(value, start, end, "end");
+    }
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+}
+
+function buildMathKeyboard(container) {
+    const caption = document.createElement("div");
+    caption.className = "math-keyboard-caption";
+    caption.textContent = "幾何・代数入力キーボード（通常のキーボード入力も使用できます）";
+    container.appendChild(caption);
+    const keyboard = document.createElement("div");
+    keyboard.className = "math-keyboard";
+    const keys = [
+        ["7","7"],["8","8"],["9","9"],["√","√"],["θ","θ"],["²","²"],
+        ["4","4"],["5","5"],["6","6"],["sin","sin"],["cos","cos"],["tan","tan"],
+        ["1","1"],["2","2"],["3","3"],["x","x"],["y","y"],["r","r"],
+        ["0","0"],["a","a"],["b","b"],["c","c"],["𝐴","𝐴","italic"],["𝐵","𝐵","italic"],
+        ["𝐶","𝐶","italic"],["S","S"],["R","R"],["°","°"],["+","+"],["−","−"],
+        ["×","×"],["÷","÷"],["(","("],[")",")"],[".","."],["空白","SPACE","utility"],["⌫","BACKSPACE","utility"],["全消去","CLEAR","utility"]
+    ];
+    keys.forEach(([label, value, style]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `math-key${style === "utility" ? " utility" : ""}`;
+        button.textContent = label;
+        if (style === "italic") button.style.fontStyle = "italic";
+        button.setAttribute("aria-label", label === "⌫" ? "1文字削除" : label === "全消去" ? "全消去" : label);
+        button.addEventListener("pointerdown", event => event.preventDefault());
+        button.onclick = () => insertMathKey(value);
+        keyboard.appendChild(button);
+    });
+    container.appendChild(keyboard);
+}
+
+function submitOrderAnswer() {
+    if (!window.selectedOrder || window.selectedOrder.length !== currentQuestion.items.length) {
+        addLog("すべての項目を選んでから回答してください。");
+        return;
+    }
+    answerQuestion([...(window.selectedOrder || [])]);
+}
+
+function submitMultiAnswer() {
+    answerQuestion([...(window.selectedMulti || [])]);
+}
+
+
+/* =========================================================
+   ⑪ TIMER & TIMEOUT
+========================================================= */
+
+function startTimer(seconds) {
+    clearInterval(timerInterval);
+    timeLeft = seconds;
+    window.questionTimeLimit = seconds;
+    updateTimer();
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timeoutQuestion();
+        }
+    }, 1000);
+}
+
+function updateTimer() {
+    document.getElementById("timer").innerText = `${timeLeft}秒`;
+    const fill=document.getElementById("timerGaugeFill");
+    if(fill) { fill.style.width = "100%"; fill.style.transform = `scaleX(${Math.max(0, timeLeft / (window.questionTimeLimit || 1))})`; fill.style.background = timeLeft <= 5 ? "#ff5252" : timeLeft <= 10 ? "#ffb142" : "#35d07f"; }
+}
+
+function answerForHistory(question, answer) {
+    if (!question) return String(answer ?? "（回答なし）");
+    const type = question.type || "choice";
+    if (type === "choice") return question.choices?.[answer] ?? String(answer ?? "（回答なし）");
+    if (type === "multi") return (Array.isArray(answer) ? answer : []).map(i => question.choices?.[i]).filter(Boolean).join("、") || "（未選択）";
+    if (type === "order") return (Array.isArray(answer) ? answer : []).map(i => question.items?.[i] ?? i).join(" → ") || "（未回答）";
+    if (type === "multiinput") return (Array.isArray(answer) ? answer : []).map((v,i) => `${(question.fields || [])[i] || `欄${i+1}`}：${v || "（空欄）"}`).join(" / ");
+    if (type === "errorcorrection") return answer && typeof answer === "object" ? `文${Number(answer.line)+1}「${question.lines?.[answer.line] || ""}」／誤り：${answer.wrong || "（空欄）"}／修正：${answer.correct || "（空欄）"}` : "（未回答）";
+    return String(answer ?? "（未回答）");
+}
+function recordAttempt(correct, answer, timedOut=false) {
+    attemptHistory.push({
+        stage, subject: currentAttack?.subjectName || currentQuestion?.subject || "不明",
+        difficulty: currentAttack?.setting?.name || `★${currentQuestion?.difficulty || "?"}`,
+        question: currentQuestion ? (currentQuestion.type === "errorcorrection" ? `${currentQuestion.question}\n${(currentQuestion.lines || []).map((line,i)=>`${i+1}. ${line}`).join("\n")}` : (currentQuestion.question || "（問題文なし）")) : "（問題文なし）",
+        userAnswer: timedOut ? "時間切れ（未回答）" : answerForHistory(currentQuestion, answer),
+        correctAnswer: getQuestionAnswerText(currentQuestion) || "（正解データなし）",
+        correct: !!correct
+    });
+    updateQuestionProgress(!!correct);
+}
+function showGameOverResult(reason) {
+    if (gameOverShown) return;
+    gameOverShown = true;
+    clearInterval(timerInterval);
+    const rows = attemptHistory.map((item, i) => `<details class="history-item"><summary>${i+1}. ${item.correct ? '⭕' : '❌'} STAGE ${item.stage}｜${escapeHtml(item.subject)} ${escapeHtml(item.difficulty)}</summary><div class="history-question"><b>問題：</b>${escapeHtml(item.question)}</div><div><b>自分の回答：</b>${escapeHtml(item.userAnswer)}</div><div><b>正解：</b>${escapeHtml(item.correctAnswer).replace(/\n/g,'<br>')}</div></details>`).join("");
+    document.getElementById("gameOverTitle").textContent = "GAME OVER｜リザルト";
+    document.getElementById("gameOverSummary").textContent = `${reason}　到達ステージ：${stage}｜回答数：${attemptHistory.length}｜正解数：${attemptHistory.filter(x=>x.correct).length}`;
+    document.getElementById("gameOverList").innerHTML = rows || "記録された問題はありません。";
+    document.getElementById("gameOverModal").style.display = "flex";
+}
+function closeGameOverResult() {
+    document.getElementById("gameOverModal").style.display = "none";
+    showMenu(true);
+}
+
+function timeoutQuestion() {
+    if (answerLocked) return;
+    answerLocked = true;
+    if (gameSettings.towerMode) towerTurnCount++;
+    document.querySelectorAll(".choice-btn, .answer-input, .answer-submit, .order-action-btn, .math-key, .multiinput-field, .error-line-btn").forEach(button => button.disabled = true);
+
+    // 時間切れでコンボと累計倍率をリセット。
+    comboCount = 0;
+    comboMultiplierAccum = 1;
+
+    let damage = gameSettings.bloodMode ? Math.max(1, Math.ceil(player.maxHp * 0.10)) : currentAttack.setting.damage;
+    if (!gameSettings.bloodMode) {
+        damage = Math.floor(damage * (1 - Math.min(0.5, ownedSkills.guard * 0.1)));
+        if (gameSettings.practiceMode) damage = Math.floor(damage * 0.5);
+    }
+    if (!gameSettings.towerMode) {
+        player.hp = Math.max(0, player.hp - damage);
+    }
+
+    if (gameSettings.bloodMode) {
+        document.getElementById("questionArea").style.display = "none";
+        document.getElementById("resultArea").style.display = "none";
+        showBloodAnswerFeedback();
+        bloodQuestionCount++;
+        if (bloodQuestionCount % 25 === 0) bloodRestPending = true;
+        bloodFlowPending = true;
+    } else {
+        showResult(false, gameSettings.towerMode ? "時間切れ！" : `時間切れ！ ${damage} ダメージを受けた！`);
+    }
+    recordAttempt(false, null, true);
+    updateUI();
+    checkBattleState();
+    if (gameSettings.bloodMode) {
+        bloodNextTimeout = setTimeout(completeBloodQuestionFlow, 3000);
+    }
+}
+
+
+/* =========================================================
+   ⑫ ANSWER LOGIC
+========================================================= */
+
+function answerQuestion(selectedAnswer) {
+    if (answerLocked) return;
+    answerLocked = true;
+    clearInterval(timerInterval);
+    if (gameSettings.towerMode) towerTurnCount++;
+    document.querySelectorAll(".choice-btn, .answer-input, .answer-submit, .order-action-btn, .math-key, .multiinput-field, .error-line-btn").forEach(button => button.disabled = true);
+
+    const type = currentQuestion.type || "choice";
+    let correct = false;
+    const normalizeAnswer = value => String(value ?? "").replace(/𝐴/g, "A").replace(/𝐵/g, "B").replace(/𝐶/g, "C").trim().toLowerCase()
+        .replace(/[\s　。、．.!！?？]/g, "")
+        .replace(/[＋]/g, "+").replace(/[−－]/g, "-")
+        .replace(/[×✕]/g, "*").replace(/[÷／]/g, "/")
+        .replace(/²/g, "^2");
+    const normalizeEnglishBody = value => String(value ?? "").normalize("NFKC").toLowerCase()
+        .replace(/[.,!?;:'"“”‘’`~…。、．！？：；（）()［］\[\]｛｝{}<>‐‑‒–—―-]/g, "")
+        .replace(/[\s　]+/g, " ").trim();
+    if (type === "errorcorrection") {
+        const a = selectedAnswer && typeof selectedAnswer === "object" ? selectedAnswer : {};
+        correct = a.line === currentQuestion.correctLine && normalizeAnswer(a.wrong) === normalizeAnswer(currentQuestion.wrongPart) && normalizeAnswer(a.correct) === normalizeAnswer(currentQuestion.correctPart);
+    } else if (type === "input") {
+        const accepted = currentQuestion.acceptedAnswers || [];
+        if (currentQuestion.subject === "english" && currentQuestion.difficulty === 4 && String(currentQuestion.category || "").startsWith("英語・本文英作文")) {
+            correct = accepted.some(answer => normalizeEnglishBody(answer) === normalizeEnglishBody(selectedAnswer));
+        } else {
+            correct = accepted.some(answer => normalizeAnswer(answer) === normalizeAnswer(selectedAnswer));
+        }
+    } else if (type === "multiinput") {
+        const expectedFields = currentQuestion.acceptedFields || [];
+        const actualFields = Array.isArray(selectedAnswer) ? selectedAnswer : [];
+        correct = expectedFields.length === actualFields.length && expectedFields.every((accepted, index) => {
+            const valid = Array.isArray(accepted) ? accepted : [accepted];
+            return valid.some(answer => normalizeAnswer(answer) === normalizeAnswer(actualFields[index]));
+        });
+    } else if (type === "order") {
+        const expected = currentQuestion.correctOrder || [];
+        correct = Array.isArray(selectedAnswer) && selectedAnswer.length === expected.length && selectedAnswer.every((value, i) => value === expected[i]);
+    } else if (type === "multi") {
+        const expected = [...(currentQuestion.answers || [])].sort((a, b) => a - b);
+        const actual = Array.isArray(selectedAnswer) ? [...selectedAnswer].sort((a, b) => a - b) : [];
+        correct = expected.length === actual.length && expected.every((value, i) => value === actual[i]);
+    } else {
+        correct = selectedAnswer === currentQuestion.answer;
+    }
+
+    if (type === "choice") {
+        const buttons = document.querySelectorAll("#choiceGrid > .choice-btn");
+        if (correct && buttons[selectedAnswer]) buttons[selectedAnswer].classList.add("choice-correct");
+        else {
+            if (buttons[selectedAnswer]) buttons[selectedAnswer].classList.add("choice-wrong");
+            if (buttons[currentQuestion.answer]) buttons[currentQuestion.answer].classList.add("choice-correct");
+        }
+    } else if (type === "multi") {
+        const buttons = document.querySelectorAll("#choiceGrid > .choice-btn");
+        const expected = currentQuestion.answers || [];
+        buttons.forEach((button, index) => {
+            if (expected.includes(index)) button.classList.add("choice-correct");
+            else if ((selectedAnswer || []).includes(index)) button.classList.add("choice-wrong");
+        });
+    }
+
+    if (correct) {
+        // 1問目は倍率1倍。2問目以降は「その問題で選んだ☆」の倍率を累積して掛ける。
+        const previousComboCount = comboCount;
+        comboCount++;
+        const baseDamage = currentAttack.setting.attack;
+        const effectiveTime = window.questionTimeLimit || currentAttack.setting.time;
+        const comboBase = currentAttack.diff === 1 ? 1.05 : currentAttack.diff === 2 ? 1.15 : currentAttack.diff === 3 ? 1.25 : 1;
+        if (currentAttack.diff !== 4 && previousComboCount > 0) comboMultiplierAccum *= comboBase;
+        const comboMultiplier = currentAttack.diff === 4 ? 1 : comboMultiplierAccum;
+        const critical = timeLeft >= (effectiveTime * 0.7);
+        const criticalMultiplier = critical ? 1.5 + ownedSkills.critical * 0.1 : 1;
+        const powerMultiplier = 1 + ownedSkills.power * 0.12;
+        let damage = Math.floor(baseDamage * comboMultiplier * criticalMultiplier * powerMultiplier);
+        let skillMessage = "";
+        if (gameSettings.bloodMode) {
+            const beforeHeal = player.hp;
+            player.hp = Math.min(player.maxHp, player.hp + 10);
+            if (player.hp > beforeHeal) skillMessage += ` HP+${player.hp - beforeHeal}`;
+        } else if (!gameSettings.towerMode && gameSettings.skillEnabled && ownedSkills.heal > 0) {
+            const beforeHeal = player.hp;
+            player.hp = Math.min(player.maxHp, player.hp + ownedSkills.heal * 4);
+            if (player.hp > beforeHeal) skillMessage += ` 💚吸収+${player.hp - beforeHeal}HP`;
+        }
+        if (gameSettings.practiceMode) damage = Math.floor(damage * 0.75);
+        enemy.hp = Math.max(0, enemy.hp - damage);
+        let message = `正解！ ${damage} ダメージ！${skillMessage}`;
+        if (critical) message += " CRITICAL！";
+        if (gameSettings.bloodMode) {
+            document.getElementById("questionArea").style.display = "none";
+            document.getElementById("resultArea").style.display = "none";
+        } else {
+            showResult(true, message);
+        }
+    } else {
+        // ★4はボーナス問題。不正解でもコンボをリセットしない。
+        if (currentAttack.diff !== 4) {
+            comboCount = 0;
+            comboMultiplierAccum = 1;
+        }
+        let damage = gameSettings.bloodMode ? Math.max(1, Math.ceil(player.maxHp * 0.10)) : currentAttack.setting.damage;
+        if (!gameSettings.bloodMode) {
+            damage = Math.floor(damage * (1 - Math.min(0.5, ownedSkills.guard * 0.1)));
+            if (gameSettings.practiceMode) damage = Math.floor(damage * 0.5);
+        }
+        if (!gameSettings.towerMode) player.hp = Math.max(0, player.hp - damage);
+        if (gameSettings.bloodMode) {
+            document.getElementById("questionArea").style.display = "none";
+            document.getElementById("resultArea").style.display = "none";
+            showBloodAnswerFeedback();
+        } else {
+            let answerNote = "";
+            showResult(false, gameSettings.towerMode ? `不正解！${answerNote ? `<br>${answerNote}` : ""}` : `不正解！ ${damage} ダメージを受けた！${answerNote ? `<br>${answerNote}` : ""}`);
+        }
+    }
+    if (gameSettings.bloodMode) {
+        bloodQuestionCount++;
+        if (bloodQuestionCount % 25 === 0) bloodRestPending = true;
+        bloodFlowPending = true;
+    }
+    recordAttempt(correct, selectedAnswer, false);
+    updateUI();
+    checkBattleState();
+    if (gameSettings.bloodMode) {
+        bloodNextTimeout = setTimeout(completeBloodQuestionFlow, correct ? 0 : 3000);
+    }
+}
+
+
+/* =========================================================
+   ⑬ RESULT & BATTLE STATE
+========================================================= */
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
+function getQuestionAnswerText(question) {
+    if (!question) return "";
+    const type = question.type || "choice";
+    if (type === "errorcorrection") return `文${question.correctLine+1}「${question.lines?.[question.correctLine] || ""}」／間違い：${question.wrongPart}／修正：${question.correctPart}`;
+    if (type === "input") return (question.acceptedAnswers || []).join(" ／ ");
+    if (type === "multiinput") {
+        const labels = question.fields || ["未然", "連用", "終止", "連体", "已然", "命令"];
+        const values = question.acceptedFields || [];
+        return labels.map((label, index) => {
+            const accepted = Array.isArray(values[index]) ? values[index] : [values[index] ?? ""];
+            const value = accepted.map(answer => answer === "" ? "（空欄）" : answer).join(" / ");
+            return `${label}形：${value}`;
+        }).join("\n");
+    }
+    if (type === "order") {
+        const order = question.correctOrder || [];
+        if (order.every(value => Number.isInteger(value)) && Array.isArray(question.items)) return order.map(i => question.items[i]).join(" → ");
+        return order.join(" → ");
+    }
+    if (type === "multi") return (question.answers || []).map(i => question.choices?.[i]).filter(v => v !== undefined).join("、");
+    if (Number.isInteger(question.answer) && question.choices) return question.choices[question.answer] || "";
+    return question.correctAnswer || "";
+}
+
+function showResult(correct, message) {
+    document.getElementById("questionArea").style.display = "none";
+    const result = document.getElementById("resultArea");
+    result.style.display = "block";
+
+    document.getElementById("resultTitle").innerText = correct ? "正解！" : "ミス！";
+    const answerText = getQuestionAnswerText(currentQuestion);
+    const answerHtml = answerText ? `<div class="answer-reveal"><strong>正解：</strong>${escapeHtml(answerText).replace(/\n/g, "<br>")}</div>` : "";
+    document.getElementById("resultDetail").innerHTML = `<div>${message}</div>${answerHtml}<br><div>${currentQuestion.explanation || "解説はありません。"}</div>`;
+    document.getElementById("nextQuestionBtn").style.display = "inline-block";
+    if (gameSettings.ultraFastMode && correct && enemy.hp > 0 && !towerGameOver) {
+        document.getElementById("nextQuestionBtn").style.display = "none";
+        document.getElementById("resultArea").style.display = "none";
+        setTimeout(() => continueAfterResult(), 0);
+    }
+}
+
+function continueAfterResult() {
+    if (enemy.hp <= 0 || player.hp <= 0) return;
+    document.getElementById("nextQuestionBtn").style.display = "none";
+    document.getElementById("resultArea").style.display = "none";
+    document.getElementById("panelSelection").style.display = "block";
+    answerLocked = false;
+    generateAttackPanels();
+    if (gameSettings.fastMode) {
+        const buttons=[...document.querySelectorAll("#panelGrid .panel-btn")];
+        if(buttons.length) { const chosen=buttons[Math.floor(Math.random()*buttons.length)]; chosen.click(); return; }
+    }
+    addLog("次の攻撃コマンドを選択してください！");
+}
+
+function checkBattleState() {
+    if (enemy.hp <= 0) {
+        if (gameSettings.towerMode && stage >= 50) {
+            document.getElementById("resultArea").style.display = "block";
+            document.getElementById("resultTitle").innerText = "50階踏破！";
+            document.getElementById("resultDetail").innerText = "千里の道も一歩から、完走おめでとう！";
+            document.getElementById("nextQuestionBtn").style.display = "none";
+            document.getElementById("nextStageBtn").style.display = "none";
+            return;
+        }
+        addLog(`<b>STAGE ${stage} CLEAR！</b>`);
+        document.getElementById("resultArea").style.display = "block";
+        document.getElementById("resultTitle").innerText = "STAGE CLEAR！";
+        document.getElementById("resultDetail").innerText = enemy.isBoss
+            ? "大ボスを撃破！報酬スキルを1つ選んで、次のステージへ進もう。"
+            : "敵を撃破しました！次のステージへ進みましょう。";
+        document.getElementById("nextQuestionBtn").style.display = "none";
+        if (enemy.isBoss && gameSettings.skillEnabled) {
+            showSkillRewardChoices();
+            document.getElementById("nextStageBtn").style.display = "none";
+        } else {
+            document.getElementById("skillPickArea").style.display = "none";
+            if (gameSettings.ultraFastMode) {
+                stage++;
+                initStage();
+            } else {
+                document.getElementById("nextStageBtn").style.display = "block";
+            }
+        }
+        return;
+    }
+
+    if (gameSettings.towerMode && towerTurnCount >= (enemy.isBoss ? 15 : 10) && enemy.hp > 0) {
+        towerGameOver = true;
+        player.hp = 0; // リトライ時にステージ・スキルを初期化するための内部フラグ
+        addLog(`<b>GAME OVER</b>`);
+        document.getElementById("resultArea").style.display = "block";
+        document.getElementById("resultTitle").innerText = "GAME OVER";
+        document.getElementById("resultDetail").innerText = `${enemy.isBoss ? "ボス" : "敵"}を${enemy.isBoss ? 15 : 10}ターン以内に倒せませんでした。`;
+        document.getElementById("panelSelection").style.display = "none";
+        document.getElementById("nextQuestionBtn").style.display = "none";
+        setTimeout(() => { showGameOverResult("ターン制限に到達"); }, 500);
+        return;
+    }
+
+    if (player.hp <= 0) {
+        addLog(`<b>GAME OVER</b>`);
+        document.getElementById("resultArea").style.display = "block";
+        document.getElementById("resultTitle").innerText = "GAME OVER";
+        document.getElementById("resultDetail").innerText = "力尽きてしまいました...";
+        document.getElementById("panelSelection").style.display = "none";
+        document.getElementById("nextQuestionBtn").style.display = "none";
+        
+        // ゲームオーバー時は全モード共通の問題別リザルトを表示
+        setTimeout(() => showGameOverResult("HPが0になりました"), 500);
+        return;
+    }
+
+    // 通常時は「次の問題へ」ボタンを押すまで解説画面を維持する。
+}
+
+
+function showSkillRewardChoices() {
+    skillRewardPending = true;
+    const area = document.getElementById("skillPickArea");
+    const choices = document.getElementById("skillChoices");
+    const ownedText = document.getElementById("ownedSkillsText");
+    area.style.display = "block";
+    choices.innerHTML = "";
+    const ids = gameSettings.towerMode ? ["power", "critical"] : Object.keys(skillCatalog);
+    // レベルが低いスキルを優先しつつ、候補3つをランダムに提示。
+    const weighted = [...ids].sort((a, b) => ownedSkills[a] - ownedSkills[b] || Math.random() - 0.5);
+    const candidates = weighted.slice(0, 3).sort(() => Math.random() - 0.5);
+    candidates.forEach(id => {
+        const skill = skillCatalog[id];
+        const level = ownedSkills[id];
+        const button = document.createElement("button");
+        button.className = "skill-choice-btn";
+        button.innerHTML = `<strong>${skill.icon} ${skill.name} Lv.${level} → Lv.${level + 1}</strong>${skill.description}`;
+        button.onclick = () => chooseSkillReward(id);
+        choices.appendChild(button);
+    });
+    ownedText.textContent = "現在のスキル：" + Object.keys(skillCatalog).map(id => `${skillCatalog[id].name} Lv.${ownedSkills[id]}`).join(" ／ ");
+}
+
+function chooseSkillReward(id) {
+    if (!skillRewardPending || !skillCatalog[id]) return;
+    ownedSkills[id]++;
+    skillRewardPending = false;
+    document.getElementById("skillPickArea").style.display = "none";
+    document.getElementById("resultDetail").innerText = `${skillCatalog[id].icon}「${skillCatalog[id].name}」がLv.${ownedSkills[id]}になった！`;
+    addLog(`ボス撃破報酬：${skillCatalog[id].name} Lv.${ownedSkills[id]} を獲得！`);
+    updateUI();
+    if (gameSettings.ultraFastMode) {
+        startNextStageTransition();
+    } else {
+        document.getElementById("nextStageBtn").style.display = "block";
+    }
+}
+
+/* =========================================================
+   ⑭ TOWER ANIMATION & NEXT STAGE
+========================================================= */
+
+function startNextStageTransition() {
+    document.getElementById("nextStageBtn").style.display = "none";
+    document.getElementById("resultArea").style.display = "none";
+
+    const shutterLeft = document.getElementById("shutterLeft");
+    const shutterRight = document.getElementById("shutterRight");
+    const animOverlay = document.getElementById("towerAnimOverlay");
+    const towerScene = document.getElementById("towerScene");
+    const animText = document.getElementById("towerAnimText");
+    const towerGraphic = document.getElementById("towerGraphic");
+
+    if (gameSettings.ultraFastMode) {
+        stage++;
+        initStage();
+        return;
+    }
+
+    // 1. 左右から黒幕で閉じる
+    document.body.classList.add("shutter-closed");
+
+    setTimeout(() => {
+        animText.innerText = `STAGE ${stage} ➡️ STAGE ${stage + 1}`;
+        towerGraphic.innerHTML = `🏰 (第${stage}階) ⬆️ 🗼 (第${stage+1}階)`;
+        animOverlay.style.display = "flex";
+        animOverlay.style.opacity = "1";
+        towerScene.classList.add("active");
+    }, 400);
+
+    // 2. フェードアウトして開く
+    setTimeout(() => {
+        animOverlay.style.opacity = "0";
+        towerScene.classList.remove("active");
+
+        setTimeout(() => {
+            animOverlay.style.display = "none";
+            document.body.classList.remove("shutter-closed");
+
+            // ステージを進めて初期化
+            stage++;
+            initStage();
+        }, 400);
+    }, 1800);
+}
+
+
+/* =========================================================
+   ⑮ UI UPDATE & LOG
+========================================================= */
+
+function updateUI() {
+    if (!gameSettings.towerMode) {
+        document.getElementById("playerHpText").innerText = `${player.hp} / ${player.maxHp}`;
+        document.getElementById("playerHpBar").style.width = `${player.hp / player.maxHp * 100}%`;
+    }
+
+    document.getElementById("enemyHpText").innerText = `${enemy.hp} / ${enemy.maxHp}`;
+    document.getElementById("enemyHpBar").style.width = `${enemy.hp / enemy.maxHp * 100}%`;
+
+    const multiplier = comboMultiplierAccum.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+    document.getElementById("comboBadge").innerText = `🔥 ${comboCount} 連続正解中（累計コンボ倍率 ${multiplier}倍）`;
+
+    const towerInfo = document.getElementById("towerInfo");
+    if (towerInfo) {
+        if (gameSettings.towerMode) {
+            const star1Damage = Math.floor(100 * Math.pow(0.95, stage - 1));
+            const star3Damage = Math.floor(10 / Math.pow(0.95, stage - 1));
+            const turnLimit = enemy.isBoss ? 15 : 10;
+            const turnsLeft = Math.max(0, turnLimit - towerTurnCount);
+            towerInfo.style.display = "block";
+            towerInfo.textContent = `☆1 基礎ダメージ ${star1Damage} / ☆3 基礎ダメージ ${star3Damage}（コンボボーナスなし）｜残りターン ${turnsLeft} / ${turnLimit}`;
+        } else {
+            towerInfo.style.display = "none";
+        }
+    }
+}
+
+function addLog(message) {
+    document.getElementById("logArea").innerHTML = message;
+}
+
+
+
+/* =========================================================
+   Ver2.0.4: FLASHCARDS
+========================================================= */
+function isFlashcardEligible(question) {
+    const type = question?.type || "choice";
+    return ["choice", "input", "multi", "multiinput", "order", "errorcorrection"].includes(type);
+}
+function getFlashcardFrontText(question) {
+    const parts = [question.question || "（問題文なし）"];
+    if (Array.isArray(question.lines)) {
+        parts.push(question.lines.map((line, index) => `${index + 1}. ${line}`).join("\n"));
+    }
+    if (Array.isArray(question.items)) {
+        parts.push("【項目】\n" + question.items.map((item, index) => `${index + 1}. ${item}`).join("\n"));
+    }
+    if (Array.isArray(question.choices)) {
+        parts.push("【選択肢】\n" + question.choices.map((choice, index) => `${index + 1}. ${choice}`).join("\n"));
+    }
+    return parts.join("\n\n");
+}
+function openFlashcards() {
+    const selectedRanges = readSelectedRanges();
+    const hasExplicitSelection = Object.values(selectedRanges).some(list => list.length > 0);
+    flashcardDeck = questionBank.filter(question => {
+        if (!isFlashcardEligible(question)) return false;
+        if (!hasExplicitSelection) return true;
+        return (selectedRanges[question.subject] || []).includes(question.difficulty);
+    });
+    for (let i = flashcardDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [flashcardDeck[i], flashcardDeck[j]] = [flashcardDeck[j], flashcardDeck[i]];
+    }
+    flashcardIndex = 0;
+    flashcardShowingBack = false;
+    document.getElementById("menuModal").style.display = "none";
+    document.getElementById("flashcardModal").style.display = "flex";
+    renderFlashcard();
+}
+function renderFlashcard() {
+    const card = flashcardDeck[flashcardIndex];
+    if (!card) {
+        document.getElementById("flashcardSideLabel").textContent = "カードなし";
+        document.getElementById("flashcardText").textContent = "利用できる問題がありません。";
+        document.getElementById("flashcardProgress").textContent = "0 / 0";
+        return;
+    }
+    document.getElementById("flashcardSideLabel").textContent = flashcardShowingBack ? "正解" : "問題";
+    document.getElementById("flashcardText").textContent = flashcardShowingBack
+        ? (getQuestionAnswerText(card) || "正解データなし")
+        : getFlashcardFrontText(card);
+    document.getElementById("flashcardProgress").textContent =
+        `${flashcardIndex + 1} / ${flashcardDeck.length}　｜　${card.category || card.subject}`;
+    document.getElementById("flashcardCard").style.borderColor = flashcardShowingBack ? "#35d07f" : "#8e6be8";
+}
+function flipFlashcard() {
+    if (!flashcardDeck.length) return;
+    flashcardShowingBack = !flashcardShowingBack;
+    renderFlashcard();
+}
+function nextFlashcard() {
+    if (!flashcardDeck.length) return;
+    flashcardIndex = (flashcardIndex + 1) % flashcardDeck.length;
+    flashcardShowingBack = false;
+    renderFlashcard();
+}
+function previousFlashcard() {
+    if (!flashcardDeck.length) return;
+    flashcardIndex = (flashcardIndex - 1 + flashcardDeck.length) % flashcardDeck.length;
+    flashcardShowingBack = false;
+    renderFlashcard();
+}
+function closeFlashcards() {
+    document.getElementById("flashcardModal").style.display = "none";
+    document.getElementById("menuModal").style.display = "flex";
+}
+
+document.addEventListener("keydown", event => {
+    if (event.key >= "1" && event.key <= "4") {
+        const target = event.target;
+        const isTyping = target instanceof HTMLElement && target.matches("input, textarea, select, [contenteditable=true]");
+        if (!isTyping && document.getElementById("panelSelection").style.display !== "none" && document.getElementById("menuModal").style.display !== "flex") {
+            const buttons = [...document.querySelectorAll("#panelGrid .panel-btn")];
+            if (buttons[Number(event.key) - 1]) buttons[Number(event.key) - 1].click();
+        }
+    }
+    if (event.key === "Enter") {
+        // 入力欄やボタン上のEnterは各コントロールの標準動作・個別処理に任せる。
+        // 特に記述式の回答後に、解説画面を即座に閉じる二重処理を防ぐ。
+        const target = event.target;
+        const isInteractive = target instanceof HTMLElement && target.matches("input, textarea, select, button, [contenteditable=true]");
+        if (isInteractive) return;
+
+        const modal = document.getElementById("menuModal");
+        if (modal.style.display === "flex") return;
+        const nextQ = document.getElementById("nextQuestionBtn");
+        const nextS = document.getElementById("nextStageBtn");
+        if (nextS.style.display !== "none") startNextStageTransition();
+        else if (nextQ.style.display !== "none") continueAfterResult();
+    }
+});
+
+/* =========================================================
+   ⑯ START
+========================================================= */
+
+async function initializeGame() {
+    // 初回ロード時はメニューを表示し、外部問題データの読み込みを待つ。
+    // Google Sitesの埋め込みではscript実行時点でload済みの場合もあるため、
+    // window.onloadへの代入ではなくreadyStateを見て初期化する。
+    try {
+        buildRangeSelector();
+        showMenu(false);
+        setQuestionDataStatus("問題データの読み込みを準備中…", "info");
+        const flashcardElement = document.getElementById("flashcardCard");
+        if (flashcardElement && !flashcardElement.dataset.bound) {
+            flashcardElement.dataset.bound = "1";
+            flashcardElement.addEventListener("click", () => {
+                if (flashcardElement.dataset.suppressClick === "1") {
+                    flashcardElement.dataset.suppressClick = "0";
+                    return;
+                }
+                flipFlashcard();
+            });
+            flashcardElement.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    flipFlashcard();
+                }
+            });
+            flashcardElement.addEventListener("touchstart", event => {
+                flashcardTouchStartX = event.changedTouches?.[0]?.clientX ?? null;
+            }, { passive: true });
+            flashcardElement.addEventListener("touchend", event => {
+                const endX = event.changedTouches?.[0]?.clientX;
+                if (flashcardTouchStartX !== null && Number.isFinite(endX) &&
+                    Math.abs(endX - flashcardTouchStartX) >= 45) {
+                    flashcardElement.dataset.suppressClick = "1";
+                    nextFlashcard();
+                    setTimeout(() => { flashcardElement.dataset.suppressClick = "0"; }, 350);
+                }
+                flashcardTouchStartX = null;
+            }, { passive: true });
+        }
+        await loadQuestionBank();
+        updateCompletionUI();
+    } catch (error) {
+        console.error("ゲームの初期化に失敗しました:", error);
+        const logArea = document.getElementById("logArea");
+        if (logArea) {
+            logArea.textContent = "初期化に失敗しました。ページを再読み込みしてください。";
+            logArea.style.display = "block";
+        }
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeGame, { once: true });
+} else {
+    initializeGame();
+}
+
+</script>
+
+</body>
+</html>
